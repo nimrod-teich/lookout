@@ -119,7 +119,13 @@ export function activate(context: vscode.ExtensionContext): void {
       next.codexEnabled !== config.codexEnabled ||
       next.codexHome !== config.codexHome ||
       next.copilotEnabled !== config.copilotEnabled ||
-      next.copilotHome !== config.copilotHome;
+      next.copilotHome !== config.copilotHome ||
+      next.opencodeEnabled !== config.opencodeEnabled ||
+      next.opencodeHome !== config.opencodeHome ||
+      next.antigravityEnabled !== config.antigravityEnabled ||
+      next.antigravityHome !== config.antigravityHome ||
+      next.hermesEnabled !== config.hermesEnabled ||
+      next.hermesHome !== config.hermesHome;
     config = next;
     gate.setCooldown(config.notifyCooldownMs);
     if (moved) controller.start(config);

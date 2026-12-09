@@ -64,6 +64,24 @@ function writeTranscript(): void {
   fs.writeFileSync(path.join(dir, `${SESSION}.jsonl`), JSON.stringify({ type: "user", cwd: "/work/app", message: { content: "run the tests" } }) + "\n");
 }
 
+/** A Hermes home with one live session, written the way Hermes writes its state database. */
+function writeHermesSession(): string {
+  const home = path.join(configDir, "hermes");
+  fs.mkdirSync(path.join(home, "runtime"), { recursive: true });
+  const sqlite = loadSqlite()!;
+  const db = new sqlite.DatabaseSync(path.join(home, "state.db"));
+  db.exec(`CREATE TABLE sessions (
+    id TEXT PRIMARY KEY, source TEXT NOT NULL, title TEXT, display_name TEXT, cwd TEXT, model TEXT,
+    started_at REAL NOT NULL, ended_at REAL, last_activity_at REAL, last_activity_description TEXT,
+    archived INTEGER DEFAULT 0, hidden INTEGER DEFAULT 0, profile_name TEXT
+  )`);
+  db.exec("CREATE TABLE session_turn_leases (conversation_id TEXT PRIMARY KEY, expires_at REAL NOT NULL)");
+  db.prepare("INSERT INTO sessions (id, source, title, started_at, last_activity_at, last_activity_description) VALUES ('hermes-e2e', 'desktop', 'A Hermes session', ?, ?, 'terminal command running')").run(Date.now() / 1_000 - 60, Date.now() / 1_000 - 30);
+  db.close();
+  fs.writeFileSync(path.join(home, "runtime", "active_sessions.json"), JSON.stringify({ entries: [{ session_id: "hermes-e2e" }] }));
+  return home;
+}
+
 function statusText(): string | undefined {
   return stub.ops.filter(([target, action]) => target === "statusBar:lookout.status" && action === "set:text").at(-1)?.[2] as string | undefined;
 }
@@ -390,6 +408,21 @@ describe("the extension", () => {
     stub.configChange.fire({ affectsConfiguration: () => true });
     await vi.waitFor(() => expect(boardStates()).toBe("working 1"), WAIT);
     await vi.waitFor(() => expect(statusText()).toBe("$(lookout-lighthouse) ▰▰▱▱▱▱▱▱▱▱ 18%"), WAIT);
+  }, 90_000);
+
+  it("turns Hermes off and on again from its setting, without a window reload", async () => {
+    stub.config["lookout.hermesHome"] = writeHermesSession();
+    stub.config["lookout.agents.hermes"] = true;
+    activate(context());
+    await vi.waitFor(() => expect(boardStates()).toBe("working 1"), WAIT);
+
+    stub.config["lookout.agents.hermes"] = false;
+    stub.configChange.fire({ affectsConfiguration: () => true });
+    await vi.waitFor(() => expect(boardStates()).toBe(""), WAIT);
+
+    stub.config["lookout.agents.hermes"] = true;
+    stub.configChange.fire({ affectsConfiguration: () => true });
+    await vi.waitFor(() => expect(boardStates()).toBe("working 1"), WAIT);
   }, 90_000);
 
   it("names every Claude Code directory listed, with who each is signed in as, and starts over when the list changes", async () => {

@@ -16,6 +16,9 @@
   --agent-claude: #f7906c;
   --agent-codex: #7ae8df;
   --agent-copilot: #9373ea;
+  --agent-opencode: #f0a35e;
+  --agent-antigravity: #8ab4f8;
+  --agent-hermes: #e8c26a;
   --agent-other: #9fb0c0;
   /* The user's notes on sessions. */
   --note: #c9a2ff;
