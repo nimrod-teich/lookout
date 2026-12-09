@@ -1,8 +1,11 @@
 :root {
-  /* Each agent's accent (src/core/agents/catalog.ts lists the same values): coral, teal, violet. */
+  /* Each agent's accent (src/core/agents/catalog.ts lists the same values): coral, teal, violet, amber, blue, gold. */
   --agent-claude: #f7906c;
   --agent-codex: #7ae8df;
   --agent-copilot: #9373ea;
+  --agent-opencode: #f0a35e;
+  --agent-antigravity: #8ab4f8;
+  --agent-hermes: #e8c26a;
   --agent-other: #9fb0c0;
   --working: var(--vscode-progressBar-background);
   --waiting: var(--vscode-editorWarning-foreground);
@@ -20,6 +23,9 @@ body.vscode-high-contrast-light {
   --agent-claude: #c2502a;
   --agent-codex: #14a093;
   --agent-copilot: #5a35c8;
+  --agent-opencode: #9c4a12;
+  --agent-antigravity: #1a73e8;
+  --agent-hermes: #7d5a00;
   --agent-other: #717171;
 }
 

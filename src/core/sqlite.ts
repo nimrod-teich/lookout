@@ -28,3 +28,14 @@ export function loadSqlite(): Sqlite | undefined {
     return undefined;
   }
 }
+
+/** Opens a database read-only, or undefined when the runtime has no sqlite or the file cannot be read. */
+export function openReadOnly(file: string): Database | undefined {
+  const sqlite = loadSqlite();
+  if (!sqlite) return undefined;
+  try {
+    return new sqlite.DatabaseSync(file, { readOnly: true });
+  } catch {
+    return undefined;
+  }
+}

@@ -94,8 +94,11 @@ describe("finding a program's processes", () => {
     fs.writeFileSync(path.join(root, "20", "task", "20", "children"), "21 ");
     const table = new LinuxProcessTable(root);
     expect(table.children(20)).toEqual([{ pid: 21, args: "bash -c npm run dev", startedMs: 1792300000 * 1000 + 7000 }]);
+    expect(table.get(20)).toEqual({ ppid: 1, startTicks: "100", startedMs: 1792300000 * 1000 + 1000 });
     fs.writeFileSync(path.join(root, "stat"), "cpu  1 2 3\nbtime 1792301560\n");
     expect(table.children(20)[0]?.startedMs).toBe(1792300000 * 1000 + 7000);
+    // A process's start is fixed the first time it is seen, as for its children.
+    expect(table.get(20)?.startedMs).toBe(1792300000 * 1000 + 1000);
   });
 
   it.skipIf(process.platform === "win32")("on Linux, looks again at most once a second", () => {

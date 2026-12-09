@@ -33,6 +33,12 @@ export interface AgentSession {
   /** Runs in the agent's own editor panel, as opposed to a terminal. */
   panel: boolean;
   /**
+   * Runs in the agent's own desktop app, outside VS Code. The session is
+   * shown and can be brought to the app, through a panel adapter that opens
+   * it; `panel` is true as well, so the board treats it like a panel session.
+   */
+  external?: boolean;
+  /**
    * VS Code's address for the session, when VS Code runs it in its Chat view
    * through its agent host (`agent-host-copilotcli:/<id>`): a jump opens it
    * there, and its folder says which window's it is.
