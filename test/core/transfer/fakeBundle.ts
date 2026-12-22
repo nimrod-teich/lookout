@@ -2,7 +2,7 @@ import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { Readable } from "node:stream";
-import { loadSqlite } from "../../../src/core/sqlite";
+import { loadSqlite, type Database } from "../../../src/core/sqlite";
 import { ConversationStore } from "../../../src/core/store";
 import type { BundleFile, BundleHeader, BundleManifest, BundleSource, ManifestBody, NewFile } from "../../../src/core/transfer/types";
 
@@ -70,6 +70,17 @@ export interface HistoryRow {
 }
 
 /**
+ * A connection that may rewrite the schema table under `PRAGMA
+ * writable_schema`, as the maker of a crafted file has it: the defensive flag
+ * off, where the runtime has the flag and opens a database with it on.
+ */
+export function openUndefended(file: string): Database {
+  const db = new (loadSqlite()!.DatabaseSync)(file);
+  (db as Database & { enableDefensive?: (on: boolean) => void }).enableDefensive?.(false);
+  return db;
+}
+
+/**
  * A history database as a backup carries one: made with this version's
  * schema, the rows written, then copied whole the way a backup snapshots it
  * (`VACUUM INTO`). `alter` changes the schema first, as another version's.
@@ -103,7 +114,7 @@ export function historyBytes(dir: string, rows: readonly HistoryRow[], alter?: s
   db.prepare("VACUUM INTO ?").run(snapshot);
   db.close();
   if (craft) {
-    const crafted = new DatabaseSync(snapshot);
+    const crafted = openUndefended(snapshot);
     crafted.exec(craft);
     crafted.close();
   }
