@@ -5,7 +5,7 @@ import { loadSqlite } from "../../../src/core/sqlite";
 import { ConversationStore } from "../../../src/core/store";
 import { HistoryThread, mergeHistory, readHistorySessions, type HistoryLimits, type HistoryOp, type MergeOptions } from "../../../src/core/transfer/restoreHistory";
 import { sessionId, tempConfigDir } from "../helpers";
-import { historyBytes, type HistoryRow } from "./fakeBundle";
+import { historyBytes, openUndefended, type HistoryRow } from "./fakeBundle";
 
 // Key derivation, compression and SQLite at real sizes: slower runners need more than the default five seconds.
 vi.setConfig({ testTimeout: 30_000 });
@@ -227,8 +227,8 @@ describe.skipIf(!sqlite)("reading a backup's history", () => {
     } finally {
       await thread.close();
     }
-    // A connection opened the runtime's default way allows all of it.
-    const plain = new sqlite!.DatabaseSync(file);
+    // A connection without those settings allows all of it.
+    const plain = openUndefended(file);
     expect(plain.prepare("PRAGMA trusted_schema").get()).toEqual({ trusted_schema: 1 });
     plain.exec("PRAGMA writable_schema = ON");
     plain.exec("UPDATE sqlite_master SET sql = sql");
