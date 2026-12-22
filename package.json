@@ -776,5 +776,15 @@
   "galleryBanner": {
     "color": "#0A2436",
     "theme": "dark"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.8"
+    },
+    "fantasticon": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8",
+      "node-gyp": "^13.2.0"
+    }
   }
 }
