@@ -1,10 +1,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { STOPPED, WorktreeWorker } from "../../src/core/worktreeWorker";
 import { REBUILDABLE } from "../../src/core/worktrees";
 import { buildWorktreeThread } from "../readerBundle";
 import { gitFixture, gitIn, tempConfigDir } from "./helpers";
+
+// Each test builds real repositories and runs git many times: a slow Windows runner needs more than the default five seconds.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("WorktreeWorker", () => {
   it("checks, removes and restores in the worktree thread, saying how far it got", async () => {

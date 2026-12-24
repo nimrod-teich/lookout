@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkWorktree,
   findRepos,
@@ -28,6 +28,9 @@ import {
   type WorktreeCheck,
 } from "../../src/core/worktrees";
 import { commitFile, gitFixture, gitIn, tempConfigDir } from "./helpers";
+
+// Each test builds real repositories and runs git many times: a slow Windows runner needs more than the default five seconds.
+vi.setConfig({ testTimeout: 30_000 });
 
 function context(repo: string, extra: Partial<CheckContext> = {}): CheckContext {
   return { defaultRef: "origin/main", inUse: [], allTops: [repo], rebuildable: new Set(REBUILDABLE), quietMs: 0, ...extra };
