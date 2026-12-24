@@ -18,6 +18,9 @@ import { CLAUDE_CODE, ClaudeProvider } from "../core/agents/claude/provider";
 import { CodexProvider } from "../core/agents/codex/provider";
 import { chatStorageRoots, LocalChats } from "../core/agents/copilot/localChats";
 import { CopilotProvider } from "../core/agents/copilot/provider";
+import { OpencodeProvider } from "../core/agents/opencode/provider";
+import { AntigravityProvider } from "../core/agents/antigravity/provider";
+import { HermesProvider } from "../core/agents/hermes/provider";
 import { readThroughStore, type HistoryMessage, type SnippetSize } from "../core/history";
 import { Attention } from "../core/attention";
 import { clockTime } from "../core/format";
@@ -1284,6 +1287,22 @@ export class Controller implements vscode.Disposable {
       const localChats = new LocalChats(() => roots);
       this.providers.push(new CopilotProvider(config.copilotHome, finder, this.proc, Date.now, runtimes, agentHost, localChats));
     }
+    if (config.opencodeEnabled) {
+      // opencode's sessions are rows in its SQLite database; a running `opencode` places them.
+      const finder = createProcessFinder("opencode");
+      finder.onDidUpdate = () => this.schedulePoll();
+      this.providers.push(new OpencodeProvider(config.opencodeHome, finder));
+    }
+    if (config.antigravityEnabled) {
+      // Antigravity records each conversation and its run status in SQLite; `agy` is the live process.
+      const finder = createProcessFinder("agy");
+      finder.onDidUpdate = () => this.schedulePoll();
+      this.providers.push(new AntigravityProvider(config.antigravityHome, finder));
+    }
+    if (config.hermesEnabled) {
+      // Hermes keeps every session in SQLite and its live ones in runtime/active_sessions.json.
+      this.providers.push(new HermesProvider(config.hermesHome, this.proc));
+    }
     this.monitor = new Monitor(this.providers, this.proc);
     // Claude's usage is read from what Claude Code cached in each directory, only while Claude is watched.
     this.sources = config.claudeEnabled ? config.claudeDirs.map((dir) => usageSource(dir, accounts)) : [];
@@ -1294,7 +1313,14 @@ export class Controller implements vscode.Disposable {
     // The sessions Claude Code's panel archived: its own list, read only while Claude is watched.
     this.archived = new ArchivedSessions(config.claudeEnabled ? stateDbCandidates(this.host.globalStorageDir) : []);
     if (config.claudeEnabled && !this.archived.available) this.log.info("The agent's archived-session list is out of reach; every past session is listed");
-    const homes = [...(config.claudeEnabled ? [config.claudeConfigDir] : []), ...(config.codexEnabled ? [config.codexHome] : []), ...(config.copilotEnabled ? [config.copilotHome] : [])];
+    const homes = [
+      ...(config.claudeEnabled ? [config.claudeConfigDir] : []),
+      ...(config.codexEnabled ? [config.codexHome] : []),
+      ...(config.copilotEnabled ? [config.copilotHome] : []),
+      ...(config.opencodeEnabled ? [config.opencodeHome] : []),
+      ...(config.antigravityEnabled ? [config.antigravityHome] : []),
+      ...(config.hermesEnabled ? [config.hermesHome] : []),
+    ];
     // An agent watched in several directories is named once; the next lines list its directories.
     this.log.info(this.providers.length ? `Watching ${[...new Set(this.providers.map((p) => p.label))].join(", ")} (${homes.join(", ")})` : "Watching no agent: every agent is turned off");
     // Several Claude Code directories: which is which, and who each is signed in as, by label only.

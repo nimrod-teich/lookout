@@ -6,7 +6,7 @@
   <a href="https://marketplace.visualstudio.com/items?itemName=nimrod-teich.lookout"><img src="https://badgen.net/vs-marketplace/v/nimrod-teich.lookout?label=Marketplace&color=FFB000&labelColor=0A2436&cache=300" alt="Version on the Visual Studio Marketplace"></a>
   <a href="https://open-vsx.org/extension/nimrod-teich/lookout"><img src="https://img.shields.io/open-vsx/v/nimrod-teich/lookout?style=flat-square&labelColor=0A2436&color=FFB000&label=Open%20VSX&cacheSeconds=300" alt="Version on Open VSX"></a>
   <img src="https://img.shields.io/badge/VS%20Code-1.94%2B-17607F?style=flat-square&labelColor=0A2436" alt="VS Code 1.94 or newer">
-  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Codex%20%7C%20Copilot-17607F?style=flat-square&labelColor=0A2436" alt="Works with Claude Code, Codex and Copilot">
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Codex%20%7C%20Copilot%20%7C%20opencode%20%7C%20Antigravity%20%7C%20Hermes-17607F?style=flat-square&labelColor=0A2436" alt="Works with Claude Code, Codex, Copilot, opencode, Antigravity and Hermes">
   <img src="https://img.shields.io/badge/runs%20on-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20WSL%20%7C%20remotes-17607F?style=flat-square&labelColor=0A2436" alt="Runs on Linux, macOS, Windows, WSL and remote hosts">
   <img src="https://img.shields.io/badge/telemetry-none-17607F?style=flat-square&labelColor=0A2436" alt="No telemetry">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17607F?style=flat-square&labelColor=0A2436" alt="MIT license"></a>
@@ -52,6 +52,9 @@ Running several AI coding agents at once means clicking through tabs and termina
 | [Claude Code](https://claude.com/claude-code) | ✓ in the VS Code panel and in terminals | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ in terminals |
 | [Codex](https://github.com/openai/codex) | ✓ the Codex extension's panel, VS Code's Chat (its **Codex** sessions), the `codex` program in terminals, and `codex exec` runs | ✓ | ✓ | — | ✓ in the panel, VS Code's Chat or a terminal | ✓ | ✓ | — |
 | Copilot ([CLI](https://github.com/github/copilot-cli), and VS Code's Chat) | ✓ VS Code's Chat (its **Copilot**, **Copilot CLI** and **Local** sessions), and the `copilot` program in terminals | ✓ | ✓ | — | ✓ in VS Code's Chat or a terminal | ✓ | — | — |
+| [opencode](https://opencode.ai) | ✓ the `opencode` program in a terminal, and the sessions its background service writes | ✓ | — | — | ✓ in a terminal | — | — | — |
+| [Antigravity](https://antigravity.google) | ✓ the Antigravity IDE's conversations, with the run status it records | — | ✓ opens the app | — | ✓ with `agy --conversation` | — | — | — |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | ✓ Hermes's desktop, gateway and subagent sessions; cron runs are left out | — | ✓ opens the app | — | ✓ with `hermes --resume` | — | — | — |
 
 Each agent has its own colour and boat once more than one is on the board. Where an agent lacks an action, Lookout leaves it out rather than offering one that fails. [Supported agents](docs/agents.md) says what each column means, where each agent runs (its panel, VS Code's Chat, a terminal, a script, the desktop app, the cloud) and what a click does there, and what applies to some agents only.
 

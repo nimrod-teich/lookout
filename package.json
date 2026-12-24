@@ -445,12 +445,30 @@
             "markdownDescription": "Watch Copilot: VS Code's Chat (its Copilot, Copilot CLI and Local sessions) and `copilot` in terminals. Lookout reads the session folders Copilot writes under `#lookout.copilotHome#` and VS Code's records of its Chat sessions, and runs nothing.",
             "order": 3
           },
+          "lookout.agents.opencode": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "Watch opencode: `opencode` in terminals and the sessions its background service writes. Lookout reads the sessions in its SQLite database under `#lookout.opencodeHome#`, and runs nothing.",
+            "order": 4
+          },
+          "lookout.agents.antigravity": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "Watch Google Antigravity: the conversations its IDE records, with the run status it writes. Lookout reads `conversation_summaries.db` under `#lookout.antigravityHome#`, and runs nothing.",
+            "order": 5
+          },
+          "lookout.agents.hermes": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "Watch Nous Research's Hermes Agent: its desktop, gateway and subagent sessions. Lookout reads `state.db` and `runtime/active_sessions.json` under `#lookout.hermesHome#`, and runs nothing. Cron runs are left out of the earlier list.",
+            "order": 6
+          },
           "lookout.claudeConfigDir": {
             "type": "string",
             "default": "",
             "scope": "machine",
             "markdownDescription": "Claude Code config directory to read sessions from. Empty uses `CLAUDE_CONFIG_DIR` from the Claude Code extension's settings or the environment, then `~/.claude`.",
-            "order": 4
+            "order": 7
           },
           "lookout.claudeConfigDirs": {
             "type": "array",
@@ -460,14 +478,14 @@
             "default": [],
             "scope": "machine",
             "markdownDescription": "More Claude Code config directories, one per account, beside `#lookout.claudeConfigDir#`: for each account you run with its own `CLAUDE_CONFIG_DIR`. Lookout finds most by itself, as `#lookout.claudeDiscoverDirs#` says; list one here to name it, or to watch one no process runs now outside your home directory. An entry is a path, or `label=path` to name it, as in `personal=~/.claude-personal`; unnamed, a directory goes by its name less a leading `.claude-`, and `~/.claude` by `default`. Write each path as you give it to `CLAUDE_CONFIG_DIR`: Claude Code names a directory's stored sign-in after that exact spelling, a trailing slash included. Their sessions show on the board with the others, and each account's usage in a tab of its own, refreshed on its own sign-in; with two or more directories, every Claude Code card carries its directory's label. The Claude Code panel runs the first directory, so an earlier session of another resumes in a terminal, `claude --resume` with that directory in `CLAUDE_CONFIG_DIR` and no `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, so its own sign-in applies.",
-            "order": 5
+            "order": 8
           },
           "lookout.claudeDiscoverDirs": {
             "type": "boolean",
             "default": true,
             "scope": "machine",
             "markdownDescription": "Find the Claude Code config directories of your other accounts by themselves, and watch them as if `#lookout.claudeConfigDirs#` listed them: `~/.claude` and the folders in your home directory named `.claude-<name>`, and each directory a running process was given in `CLAUDE_CONFIG_DIR` (read from the processes' environments on Linux and macOS, your own processes only), wherever it is. Only a directory with Claude Code's config file, `.claude.json`, counts, so one Claude Code has run in. Lookout looks every minute, and a directory once found stays watched while it holds that file. A process's `CLAUDE_CONFIG_DIR` is taken as it was written, which names the directory's stored sign-in; a directory found in the home directory alone is spelled as its full path. Off: only the directories you list.",
-            "order": 6
+            "order": 9
           },
           "lookout.claudeAccountNames": {
             "type": "object",
@@ -477,21 +495,42 @@
             "default": {},
             "scope": "machine",
             "markdownDescription": "Names for Claude accounts, by their e-mail address, as in `{ \"you@work.example\": \"work\", \"you@home.example\": \"personal\" }`. A named account's name goes on the cards of the sessions that ran on it, read from the organization Claude Code stamps into each transcript when a session starts or resumes, and on its usage while it is signed in. It is for accounts you switch between in one config directory, with `/login` or a tool that swaps sign-ins, and it replaces a directory's label from `#lookout.claudeConfigDirs#`. Lookout learns an account's organization when a watched directory is signed in to it, and keeps only a hash of the address. Sessions started before Claude Code stamped transcripts, around version 2.1.280, carry no name.",
-            "order": 7
+            "order": 10
           },
           "lookout.codexHome": {
             "type": "string",
             "default": "",
             "scope": "machine",
             "markdownDescription": "Codex's home folder, where its `sessions` are. Empty uses `CODEX_HOME` from the environment, then `~/.codex`.",
-            "order": 8
+            "order": 11
           },
           "lookout.copilotHome": {
             "type": "string",
             "default": "",
             "scope": "machine",
             "markdownDescription": "Copilot CLI's home folder, where its `session-state` is. Empty uses `COPILOT_HOME` from the environment, then `~/.copilot`.",
-            "order": 9
+            "order": 12
+          },
+          "lookout.opencodeHome": {
+            "type": "string",
+            "default": "",
+            "scope": "machine",
+            "markdownDescription": "opencode's data folder, where `opencode.db` is. Empty uses `XDG_DATA_HOME/opencode`, then `~/.local/share/opencode`.",
+            "order": 13
+          },
+          "lookout.antigravityHome": {
+            "type": "string",
+            "default": "",
+            "scope": "machine",
+            "markdownDescription": "Antigravity's data folder, where `conversation_summaries.db` is. Empty uses `ANTIGRAVITY_HOME` from the environment, then `~/.gemini/antigravity`.",
+            "order": 14
+          },
+          "lookout.hermesHome": {
+            "type": "string",
+            "default": "",
+            "scope": "machine",
+            "markdownDescription": "Hermes's home folder, where `state.db` and `runtime/active_sessions.json` are. Empty uses `HERMES_HOME` from the environment, then `~/.hermes`.",
+            "order": 15
           }
         }
       },
@@ -517,13 +556,16 @@
           "lookout.statusBar.usageAgent": {
             "type": "string",
             "default": "auto",
-            "pattern": "^(auto|claude|codex|copilot|claude:[^\\s]+)$",
-            "patternErrorMessage": "auto, claude, codex, copilot, or claude: and an account's label, such as claude:personal",
+            "pattern": "^(auto|claude|codex|copilot|opencode|antigravity|hermes|claude:[^\\s]+)$",
+            "patternErrorMessage": "auto, claude, codex, copilot, opencode, antigravity, hermes, or claude: and an account's label, such as claude:personal",
             "examples": [
               "auto",
               "claude",
               "codex",
               "copilot",
+              "opencode",
+              "antigravity",
+              "hermes",
               "claude:personal"
             ],
             "markdownDescription": "Whose usage the bar in the status bar item shows when more than one agent, or account, reports usage: `auto`, the window under the most pressure (the highest share used among the bars, fresh numbers first); `claude`, Claude's 5-hour window, of its accounts the one under the most pressure; `codex`, Codex's shortest window; `copilot`, Copilot's, when it reports usage; or `claude:` and an account's label from `#lookout.claudeConfigDirs#`, such as `claude:personal`, that account's. A pin that reports none leaves the bar to `auto`. With two or more agents or accounts, the agent's mark, and the account's label, stand before the bar; the hover lists every one's limits."
@@ -747,6 +789,27 @@
         "default": {
           "fontPath": "media/lookout-icons.woff",
           "fontCharacter": "\\E903"
+        }
+      },
+      "lookout-opencode": {
+        "description": "A dory, opencode's mark",
+        "default": {
+          "fontPath": "media/lookout-icons.woff",
+          "fontCharacter": "\\E904"
+        }
+      },
+      "lookout-antigravity": {
+        "description": "A ketch, Antigravity's mark",
+        "default": {
+          "fontPath": "media/lookout-icons.woff",
+          "fontCharacter": "\\E905"
+        }
+      },
+      "lookout-hermes": {
+        "description": "A trireme, Hermes's mark",
+        "default": {
+          "fontPath": "media/lookout-icons.woff",
+          "fontCharacter": "\\E906"
         }
       }
     }

@@ -100,6 +100,39 @@ export const AGENTS: readonly AgentInfo[] = [
     capabilities: { jumpTerminal: true, jumpPanel: true, rename: false, resume: true, search: true, usage: false },
     resumesIn: "terminal",
   },
+  {
+    id: "opencode",
+    key: "opencode",
+    label: "opencode",
+    hue: "--agent-opencode",
+    colors: { dark: "#f0a35e", light: "#9c4a12" },
+    // A dory: a small square sail on a single mast.
+    glyph: { icon: "lookout-opencode", path: `${HULL}M7.4 1h1.1v10.2H7.4zM3 3h4v7H3z`, lamp: [7.95, 1.4] },
+    capabilities: { jumpTerminal: true, jumpPanel: false, rename: false, resume: true, search: false, usage: false },
+    resumesIn: "terminal",
+  },
+  {
+    id: "antigravity",
+    key: "antigravity",
+    label: "Antigravity",
+    hue: "--agent-antigravity",
+    colors: { dark: "#8ab4f8", light: "#1a73e8" },
+    // A ketch: a short mast aft, a taller one forward.
+    glyph: { icon: "lookout-antigravity", path: `${HULL}M7.5 1h1v10.2h-1zM2.6 4.2 7 2v8.2H2.6zM9 2l4.4 2.2V10H9z`, lamp: [8, 1.4] },
+    capabilities: { jumpTerminal: false, jumpPanel: true, rename: false, resume: true, search: false, usage: false },
+    resumesIn: "terminal",
+  },
+  {
+    id: "hermes",
+    key: "hermes",
+    label: "Hermes",
+    hue: "--agent-hermes",
+    colors: { dark: "#e8c26a", light: "#7d5a00" },
+    // A trireme: three masts and a long deck.
+    glyph: { icon: "lookout-hermes", path: `${HULL}M4 3h1v8.2H4zM7.5 3h1v8.2h-1zM11 3h1v8.2h-1zM4.5 3.6h7v1.2h-7z`, lamp: [8, 3.4] },
+    capabilities: { jumpTerminal: false, jumpPanel: true, rename: false, resume: true, search: false, usage: false },
+    resumesIn: "terminal",
+  },
 ];
 
 const ALL: Capabilities = { jumpTerminal: true, jumpPanel: true, rename: true, resume: true, search: true, usage: true };

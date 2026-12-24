@@ -102,7 +102,11 @@ export class LinuxProcessTable implements ProcessTable {
 
   get(pid: number): ProcessInfo | null {
     try {
-      return parseProcStat(fs.readFileSync(`${this.root}/${pid}/stat`, "utf8"));
+      const info = parseProcStat(fs.readFileSync(`${this.root}/${pid}/stat`, "utf8"));
+      if (!info) return null;
+      // The start time, for callers that need to tell a reused pid from the process they saw before.
+      const startedMs = info.startTicks !== undefined ? this.starts.of(pid, Number(info.startTicks)) : undefined;
+      return { ...info, startedMs };
     } catch {
       return null;
     }

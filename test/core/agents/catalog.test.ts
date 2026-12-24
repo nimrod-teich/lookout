@@ -22,6 +22,9 @@ describe("the agent catalog", () => {
       ["claude-code", "claude", "Claude"],
       ["codex", "codex", "Codex"],
       ["copilot", "copilot", "Copilot"],
+      ["opencode", "opencode", "opencode"],
+      ["antigravity", "antigravity", "Antigravity"],
+      ["hermes", "hermes", "Hermes"],
     ]);
     for (const field of ["id", "key", "label", "hue", "glyph"] as const) {
       const values = AGENTS.map((a) => JSON.stringify(a[field]));
@@ -69,7 +72,7 @@ describe("the agent catalog", () => {
     const switches = Object.entries(agents.properties).filter(([key]) => key.startsWith("lookout.agents."));
     expect(switches.map(([key]) => key)).toEqual(AGENTS.map((a) => `lookout.agents.${a.key}`));
     for (const [key, setting] of switches) expect(setting, key).toMatchObject({ type: "boolean", default: true });
-    expect(switches.map(([, setting]) => (setting as { order: number }).order)).toEqual([1, 2, 3]);
+    expect(switches.map(([, setting]) => (setting as { order: number }).order)).toEqual([1, 2, 3, 4, 5, 6]);
     // The pin offers every agent, and takes one account of Claude's too.
     const pin = props["lookout.statusBar.usageAgent"]!;
     expect(pin).toMatchObject({ default: "auto" });

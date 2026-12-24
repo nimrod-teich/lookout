@@ -71,6 +71,8 @@ interface Location {
 }
 
 function locate(session: AgentSession, ancestors: readonly number[], ctx: WindowContext): Location {
+  // A desktop app's session: not in a VS Code panel or terminal, but its panel adapter opens the app.
+  if (session.external) return { host: "panel" };
   // VS Code runs it in its agent host, which serves every window: it is the window's whose folders hold it.
   if (session.vscodeSession) {
     if (session.cwd && within(session.cwd, ctx.folders ?? [])) return { host: "panel" };

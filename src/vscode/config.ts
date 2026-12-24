@@ -4,6 +4,9 @@ import { accountNames } from "../core/agents/claude/account";
 import { resolveConfigDirs, type ClaudeDir } from "../core/agents/claude/paths";
 import { codexHome } from "../core/agents/codex/paths";
 import { copilotHome } from "../core/agents/copilot/paths";
+import { opencodeHome } from "../core/agents/opencode/paths";
+import { antigravityHome } from "../core/agents/antigravity/paths";
+import { hermesHome } from "../core/agents/hermes/paths";
 import { envFlag, NONESSENTIAL_TRAFFIC, type RefreshMode } from "../core/usage";
 import { parsePin } from "../core/usageGroups";
 import { REBUILDABLE } from "../core/worktrees";
@@ -67,6 +70,18 @@ export interface Config {
   copilotEnabled: boolean;
   /** Copilot's home: the setting, `COPILOT_HOME`, or `~/.copilot`. */
   copilotHome: string;
+  /** Watch opencode's sessions. */
+  opencodeEnabled: boolean;
+  /** opencode's data home: the setting, `XDG_DATA_HOME/opencode`, or `~/.local/share/opencode`. */
+  opencodeHome: string;
+  /** Watch Antigravity's conversations. */
+  antigravityEnabled: boolean;
+  /** Antigravity's data home: the setting, `ANTIGRAVITY_HOME`, or `~/.gemini/antigravity`. */
+  antigravityHome: string;
+  /** Watch Hermes Agent's sessions. */
+  hermesEnabled: boolean;
+  /** Hermes's home: the setting, `HERMES_HOME`, or `~/.hermes`. */
+  hermesHome: string;
 }
 
 interface EnvVar {
@@ -140,6 +155,12 @@ export function readConfig(found: readonly string[] = []): Config {
     codexHome: codexHome(lookout.get<string>("codexHome")),
     copilotEnabled: lookout.get<boolean>("agents.copilot", true),
     copilotHome: copilotHome(lookout.get<string>("copilotHome")),
+    opencodeEnabled: lookout.get<boolean>("agents.opencode", true),
+    opencodeHome: opencodeHome(lookout.get<string>("opencodeHome")),
+    antigravityEnabled: lookout.get<boolean>("agents.antigravity", true),
+    antigravityHome: antigravityHome(lookout.get<string>("antigravityHome")),
+    hermesEnabled: lookout.get<boolean>("agents.hermes", true),
+    hermesHome: hermesHome(lookout.get<string>("hermesHome")),
   };
 }
 
